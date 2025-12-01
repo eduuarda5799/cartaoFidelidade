@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Sorteio</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #ffffff; /* Fundo branco */
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+
+    h1, h2 {
+        color: #D32F2F; /* Vermelho principal */
+    }
+
+    .box {
+        background: #fff;
+        border-left: 6px solid #D32F2F; /* Barra vermelha */
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(211,47,47,0.25);
+    }
+
+    input, button, textarea {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        font-size: 16px;
+        border-radius: 6px;
+        border: 1px solid #D32F2F;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #b71c1c;
+        box-shadow: 0 0 5px rgba(183,28,28,0.5);
+    }
+
+    button {
+        background: #D32F2F;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #b71c1c; /* Vermelho mais escuro */
+    }
+
+    .cliente {
+        padding: 10px;
+        background: #ffe5e5; /* Vermelho bem claro */
+        border-radius: 6px;
+        margin-top: 10px;
+        border: 1px solid #D32F2F;
+    }
+
+    #resultado strong {
+        color: #D32F2F;
+        font-size: 20px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Gerenciador de Sorteio</h1>
+
+<div class="box">
+    <h2>Cadastrar Cliente</h2>
+    <input id="nome" placeholder="Nome do cliente">
+    <input id="contato" placeholder="Contato (WhatsApp, e-mail etc.)">
+    <input id="numeros" placeholder="Números escolhidos (ex: 10, 20, 25)">
+    <button onclick="adicionarCliente()">Salvar Cliente</button>
+</div>
+
+<div class="box">
+    <h2>Participantes</h2>
+    <div id="listaClientes"></div>
+</div>
+
+<div class="box">
+    <h2>Sorteio</h2>
+    <button onclick="sortear()">Sortear Número</button>
+    <h3 id="resultado"></h3>
+</div>
+
+<script>
+    let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+
+    function salvar() {
+        localStorage.setItem("clientes", JSON.stringify(clientes));
+        mostrarClientes();
+    }
+
+    function adicionarCliente() {
+        let nome = document.getElementById("nome").value.trim();
+        let contato = document.getElementById("contato").value.trim();
+        let numeros = document.getElementById("numeros").value.trim();
+
+        if (!nome || !numeros) {
+            alert("Preencha pelo menos o nome e os números.");
+            return;
+        }
+
+        let listaNumeros = numeros.split(",").map(n => n.trim());
+
+        clientes.push({
+            nome: nome,
+            contato: contato,
+            numeros: listaNumeros
+        });
+
+        salvar();
+
+        document.getElementById("nome").value = "";
+        document.getElementById("contato").value = "";
+        document.getElementById("numeros").value = "";
+    }
+
+    function mostrarClientes() {
+        let area = document.getElementById("listaClientes");
+        area.innerHTML = "";
+
+        clientes.forEach((c, i) => {
+            area.innerHTML += `
+                <div class="cliente">
+                    <strong>${c.nome}</strong><br>
+                    Contato: ${c.contato || "Não informado"}<br>
+                    Números: ${c.numeros.join(", ")}
+                </div>
+            `;
+        });
+    }
+
+    function sortear() {
+        let todosNumeros = [];
+
+        clientes.forEach(c => {
+            c.numeros.forEach(n => {
+                todosNumeros.push({numero: n, cliente: c.nome});
+            });
+        });
+
+        if (todosNumeros.length === 0) {
+            alert("Nenhum número cadastrado!");
+            return;
+        }
+
+        let sorteado = todosNumeros[Math.floor(Math.random() * todosNumeros.length)];
+
+        document.getElementById("resultado").innerHTML =
+            `Número sorteado: <strong>${sorteado.numero}</strong><br>
+             Ganhador: <strong>${sorteado.cliente}</strong>`;
+    }
+
+    mostrarClientes();
+</script>
+
+</body>
+</html>
