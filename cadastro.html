@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cadastro - Cartão Fidelidade</title>
+<style>
+    body { font-family: Arial; background: #fff; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+    .box { background:#fff; border-left:5px solid #D32F2F; padding:30px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1); width:300px; text-align:center; }
+    .logo { width:120px; margin-bottom:20px; }
+    input, button { width:100%; padding:12px; margin-top:10px; font-size:16px; border-radius:6px; border:1px solid #D32F2F; }
+    button { background:#D32F2F; color:white; cursor:pointer; transition:0.2s; }
+    button:hover { background:#b71c1c; }
+    .mensagem { color:red; margin-top:10px; }
+    .link { margin-top:10px; display:block; color:#D32F2F; cursor:pointer; text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <img class="logo" src="./img/7061c4b4-821c-48da-9498-1eb025fcd965.png" alt="Sua Logo">
+    <h2>Novo Cadastro</h2>
+    <input id="nome" placeholder="Digite seu nome">
+    <input id="email" placeholder="Digite seu e-mail">
+    <input id="telefone" placeholder="Digite seu telefone">
+    <input id="senha" type="password" placeholder="Digite sua senha">
+    <button onclick="cadastrar()">Cadastrar</button>
+    <span class="mensagem" id="mensagemCadastro"></span>
+    <span class="link" onclick="window.location.href='index.html'">Já tem cadastro? Faça login</span>
+</div>
+
+<script>
+    let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+
+    function cadastrar() {
+        const nome = document.getElementById("nome").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const telefone = document.getElementById("telefone").value.trim();
+        const senha = document.getElementById("senha").value.trim();
+        const msg = document.getElementById("mensagemCadastro");
+
+        if(!nome || !email || !telefone || !senha) {
+            msg.textContent = "Preencha todos os campos!";
+            return;
+        }
+
+        if(clientes.find(c => c.email === email)) {
+            msg.textContent = "E-mail já cadastrado! Faça login.";
+            return;
+        }
+
+        let cliente = { nome, email, telefone, senha, pontos: 0 };
+        clientes.push(cliente);
+        localStorage.setItem("clientes", JSON.stringify(clientes));
+        localStorage.setItem("clienteAtual", JSON.stringify(cliente));
+
+        window.location.href = "cartao.html";
+    }
+</script>
+
+</body>
+</html>

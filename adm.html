@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Admin - Liberação de Pontos</title>
+<style>
+body { font-family: Arial; background:#fff; padding:20px; margin:0; }
+h1 { color:#D32F2F; text-align:center; }
+table { width:100%; border-collapse: collapse; margin-top:20px; }
+th, td { border:1px solid #D32F2F; padding:10px; text-align:center; }
+th { background:#D32F2F; color:white; }
+button { padding:8px 12px; border:none; border-radius:6px; background:#D32F2F; color:white; cursor:pointer; transition:0.2s; }
+button:hover { background:#b71c1c; }
+</style>
+</head>
+<body>
+
+<h1>Painel Administrativo - Liberação de Pontos</h1>
+
+<table id="tabelaClientes">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Telefone</th>
+            <th>Pontos</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+// Carrega clientes do localStorage
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+
+// Atualiza tabela de clientes
+function atualizarTabela() {
+    const tbody = document.querySelector("#tabelaClientes tbody");
+    tbody.innerHTML = "";
+
+    clientes.forEach((c,index)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${c.nome}</td>
+            <td>${c.telefone}</td>
+            <td>${c.pontos}</td>
+            <td>
+                <button onclick="liberarPonto('${c.telefone}')">Liberar Ponto</button>
+                <button onclick="reiniciarCartao('${c.telefone}')">Reiniciar Cartão</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Função para liberar ponto ao cliente pelo telefone
+function liberarPonto(telefone) {
+    const cliente = clientes.find(c => c.telefone === telefone);
+    if(!cliente) return;
+
+    if(cliente.pontos >= 10){
+        alert("O cartão do cliente já está completo! Reinicie manualmente se necessário.");
+        return;
+    }
+
+    cliente.pontos++;
+    cliente.liberarPonto = true; // liberação para o cliente
+    salvarClientes();
+    alert(`1 ponto liberado para ${cliente.nome}!`);
+    atualizarTabela();
+}
+
+// Função para reiniciar cartão pelo telefone
+function reiniciarCartao(telefone) {
+    const cliente = clientes.find(c => c.telefone === telefone);
+    if(!cliente) return;
+
+    cliente.pontos = 0;
+    cliente.liberarPonto = false;
+    salvarClientes();
+    alert(`Cartão do cliente ${cliente.nome} reiniciado!`);
+    atualizarTabela();
+}
+
+// Salvar clientes no localStorage
+function salvarClientes(){
+    localStorage.setItem("clientes", JSON.stringify(clientes));
+}
+
+// Inicializa tabela
+atualizarTabela();
+</script>
+
+</body>
+</html>

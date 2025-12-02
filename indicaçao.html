@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Indicação</title>
+<style>
+body { font-family: Arial; display:flex; flex-direction:column; align-items:center; padding:20px; background:#fff; }
+h1 { color:#D32F2F; }
+input, button { margin:10px; padding:10px; font-size:16px; border-radius:6px; border:1px solid #D32F2F; }
+button { background:#D32F2F; color:white; border:none; cursor:pointer; transition:0.2s; }
+button:hover { background:#b71c1c; }
+</style>
+</head>
+<body>
+
+<h1>Indique um amigo</h1>
+<input type="text" id="telefoneAmigo" placeholder="Telefone do amigo">
+<button onclick="indicar()">Indicar</button>
+
+<script>
+let clienteAtual = JSON.parse(localStorage.getItem("clienteAtual"));
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+
+function indicar() {
+    const telefoneAmigo = document.getElementById("telefoneAmigo").value;
+    if(!telefoneAmigo){
+        alert("Digite o telefone do amigo!");
+        return;
+    }
+
+    const amigo = clientes.find(c => c.telefone === telefoneAmigo);
+    if(!amigo){
+        alert("Amigo não encontrado!");
+        return;
+    }
+
+    // Adiciona 1 ponto ao cliente atual
+    clienteAtual.pontos++;
+    if(clienteAtual.pontos > 10) clienteAtual.pontos = 0;
+    // Salvar no localStorage
+    const index = clientes.findIndex(c => c.telefone === clienteAtual.telefone);
+    if(index !== -1) clientes[index] = clienteAtual;
+    localStorage.setItem("clientes", JSON.stringify(clientes));
+    localStorage.setItem("clienteAtual", JSON.stringify(clienteAtual));
+    alert("Indicação registrada! Você ganhou 1 ponto.");
+}
+</script>
+
+</body>
+</html>

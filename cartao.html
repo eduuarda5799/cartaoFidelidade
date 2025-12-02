@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cartão Fidelidade</title>
+<style>
+body { font-family: Arial; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }
+h1 { color: #D32F2F; }
+.logo { width:120px; margin-bottom:20px; }
+.cartao { display:flex; gap:10px; margin:20px 0; }
+.bolinha { width:40px; height:40px; border-radius:50%; background:#fff; border:2px solid #D32F2F; display:flex; justify-content:center; align-items:center; }
+.preenchida { background:#D32F2F; }
+button { padding:12px 20px; margin:10px; border:none; border-radius:6px; background:#D32F2F; color:white; font-size:16px; cursor:pointer; transition:0.2s; }
+button:hover { background:#b71c1c; }
+</style>
+</head>
+<body>
+
+<img class="logo" src="./img/7061c4b4-821c-48da-9498-1eb025fcd965.png" alt="Sua Logo">
+<h1>Cartão Fidelidade</h1>
+
+<div class="cartao" id="cartao"></div>
+
+<!-- Botão de ponto controlado -->
+<button onclick="adicionarPonto()">Adicionar Ponto (Liberado pelo Admin)</button>
+<button onclick="window.location.href='indicacao.html'">Indicação</button>
+
+<script>
+const totalBolinhas = 10;
+
+// Carregar cliente logado
+let clienteAtual = JSON.parse(localStorage.getItem("clienteAtual"));
+if(!clienteAtual){ 
+    alert("Você precisa estar logado!"); 
+    window.location.href="login.html"; 
+}
+
+// Inicializa liberação se não existir
+if(clienteAtual.liberarPonto === undefined) clienteAtual.liberarPonto = false;
+
+// Carrega lista de clientes
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+
+// Atualiza visual do cartão
+function atualizarCartao() {
+    const cartaoDiv = document.getElementById("cartao");
+    cartaoDiv.innerHTML = "";
+    for(let i=0;i<totalBolinhas;i++){
+        const bolinha = document.createElement("div");
+        bolinha.classList.add("bolinha");
+        if(i<clienteAtual.pontos) bolinha.classList.add("preenchida");
+        cartaoDiv.appendChild(bolinha);
+    }
+}
+
+// Função para adicionar ponto (apenas se liberado pelo admin)
+function adicionarPonto() {
+    if(!clienteAtual.liberarPonto){
+        alert("Ponto ainda não liberado pelo administrador!");
+        return;
+    }
+
+    clienteAtual.pontos++;
+
+    // Reinicia o cartão se atingir o total de bolinhas
+    if(clienteAtual.pontos > totalBolinhas){
+        alert("Cartão completo! Parabéns! O cartão será reiniciado.");
+        clienteAtual.pontos = 0;
+    }
+
+    // Resetar liberação após adicionar ponto
+    clienteAtual.liberarPonto = false;
+
+    // Salvar no localStorage
+    const index = clientes.findIndex(c => c.email === clienteAtual.email);
+    if(index !== -1){
+        clientes[index] = clienteAtual;
+        localStorage.setItem("clientes", JSON.stringify(clientes));
+        localStorage.setItem("clienteAtual", JSON.stringify(clienteAtual));
+    }
+
+    atualizarCartao();
+}
+
+// Inicializa cartão
+atualizarCartao();
+
+// Instrução para liberar pontos via console (para testes ou admin simples)
+console.log("Para liberar ponto ao cliente, execute no console:");
+console.log("clienteAtual.liberarPonto = true; localStorage.setItem('clienteAtual', JSON.stringify(clienteAtual));");
+</script>
+
+</body>
+</html>

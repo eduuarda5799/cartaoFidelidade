@@ -2,164 +2,52 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Sistema de Sorteio</title>
+<title>Login - Cartão Fidelidade</title>
 <style>
-    body {
-        font-family: Arial, sans-serif;
-        background: #ffffff; /* Fundo branco */
-        margin: 0;
-        padding: 20px;
-        color: #333;
-    }
-
-    h1, h2 {
-        color: #D32F2F; /* Vermelho principal */
-    }
-
-    .box {
-        background: #fff;
-        border-left: 6px solid #D32F2F; /* Barra vermelha */
-        padding: 20px;
-        margin-bottom: 20px;
-        border-radius: 8px;
-        box-shadow: 0 0 10px rgba(211,47,47,0.25);
-    }
-
-    input, button, textarea {
-        display: block;
-        width: 100%;
-        padding: 10px;
-        margin-top: 10px;
-        font-size: 16px;
-        border-radius: 6px;
-        border: 1px solid #D32F2F;
-    }
-
-    input:focus {
-        outline: none;
-        border-color: #b71c1c;
-        box-shadow: 0 0 5px rgba(183,28,28,0.5);
-    }
-
-    button {
-        background: #D32F2F;
-        color: white;
-        border: none;
-        cursor: pointer;
-        transition: 0.2s;
-    }
-
-    button:hover {
-        background: #b71c1c; /* Vermelho mais escuro */
-    }
-
-    .cliente {
-        padding: 10px;
-        background: #ffe5e5; /* Vermelho bem claro */
-        border-radius: 6px;
-        margin-top: 10px;
-        border: 1px solid #D32F2F;
-    }
-
-    #resultado strong {
-        color: #D32F2F;
-        font-size: 20px;
-    }
+    body { font-family: Arial; background: #fff; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+    .box { background:#fff; border-left:5px solid #D32F2F; padding:30px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1); width:300px; text-align:center; }
+    .logo { width:120px; margin-bottom:20px; }
+    input, button { width:100%; padding:12px; margin-top:10px; font-size:16px; border-radius:6px; border:1px solid #D32F2F; }
+    button { background:#D32F2F; color:white; cursor:pointer; transition:0.2s; }
+    button:hover { background:#b71c1c; }
+    .mensagem { color:red; margin-top:10px; }
+    .link { margin-top:10px; display:block; color:#D32F2F; cursor:pointer; text-decoration:underline; }
 </style>
 </head>
 <body>
 
-<h1>Gerenciador de Sorteio</h1>
-
 <div class="box">
-    <h2>Cadastrar Cliente</h2>
-    <input id="nome" placeholder="Nome do cliente">
-    <input id="contato" placeholder="Contato (WhatsApp, e-mail etc.)">
-    <input id="numeros" placeholder="Números escolhidos (ex: 10, 20, 25)">
-    <button onclick="adicionarCliente()">Salvar Cliente</button>
-</div>
-
-<div class="box">
-    <h2>Participantes</h2>
-    <div id="listaClientes"></div>
-</div>
-
-<div class="box">
-    <h2>Sorteio</h2>
-    <button onclick="sortear()">Sortear Número</button>
-    <h3 id="resultado"></h3>
+    <img class="logo" src="./img/7061c4b4-821c-48da-9498-1eb025fcd965.png" alt="Sua Logo">
+    <h2>Login</h2>
+    <input id="loginEmail" placeholder="Digite seu e-mail">
+    <input id="loginSenha" type="password" placeholder="Digite sua senha">
+    <button onclick="login()">Entrar</button>
+    <span class="mensagem" id="mensagemLogin"></span>
+    <span class="link" onclick="window.location.href='cadastro.html'">Não tem cadastro? Clique aqui</span>
 </div>
 
 <script>
     let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+        function login() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const senha = document.getElementById("loginSenha").value.trim();
+    const msg = document.getElementById("mensagemLogin");
 
-    function salvar() {
-        localStorage.setItem("clientes", JSON.stringify(clientes));
-        mostrarClientes();
+    if(!email || !senha) {
+        msg.textContent = "Preencha todos os campos!";
+        return;
     }
 
-    function adicionarCliente() {
-        let nome = document.getElementById("nome").value.trim();
-        let contato = document.getElementById("contato").value.trim();
-        let numeros = document.getElementById("numeros").value.trim();
-
-        if (!nome || !numeros) {
-            alert("Preencha pelo menos o nome e os números.");
-            return;
-        }
-
-        let listaNumeros = numeros.split(",").map(n => n.trim());
-
-        clientes.push({
-            nome: nome,
-            contato: contato,
-            numeros: listaNumeros
-        });
-
-        salvar();
-
-        document.getElementById("nome").value = "";
-        document.getElementById("contato").value = "";
-        document.getElementById("numeros").value = "";
+    let cliente = clientes.find(c => c.email === email && c.senha === senha);
+    if(cliente) {
+        localStorage.setItem("clienteAtual", JSON.stringify(cliente));
+        // Redireciona para cartão fidelidade apenas se cadastro ativo
+        window.location.href = "cartao.html";
+    } else {
+        msg.textContent = "E-mail ou senha incorretos ou cadastro não encontrado.";
     }
+}
 
-    function mostrarClientes() {
-        let area = document.getElementById("listaClientes");
-        area.innerHTML = "";
-
-        clientes.forEach((c, i) => {
-            area.innerHTML += `
-                <div class="cliente">
-                    <strong>${c.nome}</strong><br>
-                    Contato: ${c.contato || "Não informado"}<br>
-                    Números: ${c.numeros.join(", ")}
-                </div>
-            `;
-        });
-    }
-
-    function sortear() {
-        let todosNumeros = [];
-
-        clientes.forEach(c => {
-            c.numeros.forEach(n => {
-                todosNumeros.push({numero: n, cliente: c.nome});
-            });
-        });
-
-        if (todosNumeros.length === 0) {
-            alert("Nenhum número cadastrado!");
-            return;
-        }
-
-        let sorteado = todosNumeros[Math.floor(Math.random() * todosNumeros.length)];
-
-        document.getElementById("resultado").innerHTML =
-            `Número sorteado: <strong>${sorteado.numero}</strong><br>
-             Ganhador: <strong>${sorteado.cliente}</strong>`;
-    }
-
-    mostrarClientes();
 </script>
 
 </body>
